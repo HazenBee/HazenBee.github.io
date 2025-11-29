@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stardew Valley Guess Who</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a994e, #386641);
+            color: #f2e8cf;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(60, 80, 50, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #f2e8cf;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #a7c957;
+        }
+        
+        .instructions {
+            background-color: rgba(40, 54, 24, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 800px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            flex: 1;
+            min-width: 300px;
+            max-width: 800px;
+        }
+        
+        .character-container {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .character-card {
+            aspect-ratio: 3/4;
+            background-color: #386641;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        
+        .character-card.eliminated {
+            filter: brightness(0.4) grayscale(0.8);
+            box-shadow: 0 0 15px 5px rgba(188, 71, 73, 0.7);
+        }
+        
+        .character-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .character-name {
+            background-color: rgba(60, 80, 50, 0.9);
+            color: #f2e8cf;
+            padding: 10px 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .character-container.eliminated .character-name {
+            background-color: rgba(188, 71, 73, 0.9);
+        }
+        
+        .controls {
+            flex: 0 0 300px;
+            background-color: rgba(60, 80, 50, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .selected-character {
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(40, 54, 24, 0.8);
+            border-radius: 10px;
+        }
+        
+        .selected-character img {
+            width: 150px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 3px solid #a7c957;
+        }
+        
+        .selected-character h3 {
+            font-size: 1.5rem;
+            color: #f2e8cf;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #a7c957;
+            color: #2d5016;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background-color: #bc4749;
+            color: #f2e8cf;
+            transform: translateY(-3px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(40, 54, 24, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .eliminated-count, .remaining-count {
+            text-align: center;
+        }
+        
+        .count-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #a7c957;
+        }
+        
+        .player-info {
+            background-color: rgba(40, 54, 24, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .player-info h3 {
+            margin-bottom: 10px;
+            color: #a7c957;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 0.9rem;
+            color: #a7c957;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .characters-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .controls {
+                flex: 0 0 auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .characters-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Stardew Valley Guess Who</h1>
+            <p class="subtitle">Multiplayer Edition - Play with a friend!</p>
+        </header>
+        
+        <div class="instructions">
+            <p><strong>How to play with a friend:</strong></p>
+            <ol>
+                <li>Each player opens this website on their own device</li>
+                <li>Player 1 thinks of a character and keeps it secret</li>
+                <li>Player 2 asks yes/no questions about the character's traits</li>
+                <li>Based on the answers, eliminate characters that don't match</li>
+                <li>Take turns guessing until someone figures out the character!</li>
+            </ol>
+            <p><strong>Tip:</strong> Click on eliminated characters again to bring them back into play if you made a mistake.</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="characters-grid" id="charactersGrid">
+                <!-- Characters will be added here by JavaScript -->
+            </div>
+            
+            <div class="controls">
+                <div class="player-info">
+                    <h3>Your Character</h3>
+                    <p>Think of a character and keep it secret!</p>
+                </div>
+                
+                <div class="selected-character">
+                    <img id="selectedCharacterImg" src="https://stardewvalleywiki.com/mediawiki/images/8/88/Abigail.png" alt="Selected Character">
+                    <h3 id="selectedCharacterName">Abigail</h3>
+                </div>
+                
+                <div class="buttons">
+                    <button id="randomSelectBtn">Pick Random Character</button>
+                    <button id="resetBtn">Reset All Characters</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="eliminated-count">
+                        <div class="count-number" id="eliminatedCount">0</div>
+                        <div>Eliminated</div>
+                    </div>
+                    <div class="remaining-count">
+                        <div class="count-number" id="remainingCount">30</div>
+                        <div>Remaining</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Stardew Valley is a game developed by ConcernedApe. This fan site is not affiliated with ConcernedApe.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Stardew Valley characters data - using your working image URLs
+        const characters = [
+            { id: 1, name: "Abigail", image: "https://stardewvalleywiki.com/mediawiki/images/8/88/Abigail.png" },
+            { id: 2, name: "Alex", image: "https://stardewvalleywiki.com/mediawiki/images/0/04/Alex.png" },
+            { id: 3, name: "Caroline", image: "https://stardewvalleywiki.com/mediawiki/images/8/87/Caroline.png" },
+            { id: 4, name: "Clint", image: "https://stardewvalleywiki.com/mediawiki/images/3/31/Clint.png" },
+            { id: 5, name: "Demetrius", image: "https://stardewvalleywiki.com/mediawiki/images/f/f9/Demetrius.png" },
+            { id: 6, name: "Elliott", image: "https://stardewvalleywiki.com/mediawiki/images/b/bd/Elliott.png" },
+            { id: 7, name: "Emily", image: "https://stardewvalleywiki.com/mediawiki/images/2/28/Emily.png" },
+            { id: 8, name: "Evelyn", image: "https://stardewvalleywiki.com/mediawiki/images/8/8e/Evelyn.png" },
+            { id: 9, name: "George", image: "https://stardewvalleywiki.com/mediawiki/images/7/78/George.png" },
+            { id: 10, name: "Gus", image: "https://stardewvalleywiki.com/mediawiki/images/5/52/Gus.png" },
+            { id: 11, name: "Haley", image: "https://stardewvalleywiki.com/mediawiki/images/1/1b/Haley.png" },
+            { id: 12, name: "Harvey", image: "https://stardewvalleywiki.com/mediawiki/images/9/95/Harvey.png" },
+            { id: 13, name: "Jas", image: "https://stardewvalleywiki.com/mediawiki/images/5/55/Jas.png" },
+            { id: 14, name: "Jodi", image: "https://stardewvalleywiki.com/mediawiki/images/4/41/Jodi.png" },
+            { id: 15, name: "Kent", image: "https://stardewvalleywiki.com/mediawiki/images/9/99/Kent.png" },
+            { id: 16, name: "Leah", image: "https://stardewvalleywiki.com/mediawiki/images/e/e6/Leah.png" },
+            { id: 17, name: "Lewis", image: "https://stardewvalleywiki.com/mediawiki/images/2/2b/Lewis.png" },
+            { id: 18, name: "Linus", image: "https://stardewvalleywiki.com/mediawiki/images/3/31/Linus.png" },
+            { id: 19, name: "Marnie", image: "https://stardewvalleywiki.com/mediawiki/images/5/52/Marnie.png" },
+            { id: 20, name: "Maru", image: "https://stardewvalleywiki.com/mediawiki/images/f/f8/Maru.png" },
+            { id: 21, name: "Pam", image: "https://stardewvalleywiki.com/mediawiki/images/d/da/Pam.png" },
+            { id: 22, name: "Penny", image: "https://stardewvalleywiki.com/mediawiki/images/a/ab/Penny.png" },
+            { id: 23, name: "Pierre", image: "https://stardewvalleywiki.com/mediawiki/images/7/7e/Pierre.png" },
+            { id: 24, name: "Robin", image: "https://stardewvalleywiki.com/mediawiki/images/1/1b/Robin.png" },
+            { id: 25, name: "Sam", image: "https://stardewvalleywiki.com/mediawiki/images/9/94/Sam.png" },
+            { id: 26, name: "Sebastian", image: "https://stardewvalleywiki.com/mediawiki/images/a/a8/Sebastian.png" },
+            { id: 27, name: "Shane", image: "https://stardewvalleywiki.com/mediawiki/images/8/8b/Shane.png" },
+            { id: 28, name: "Vincent", image: "https://stardewvalleywiki.com/mediawiki/images/f/f1/Vincent.png" },
+            { id: 29, name: "Willy", image: "https://stardewvalleywiki.com/mediawiki/images/8/82/Willy.png" },
+            { id: 30, name: "Sandy", image: "https://stardewvalleywiki.com/mediawiki/images/4/4e/Sandy.png" }
+        ];
+
+        // Game state
+        let eliminatedCharacters = [];
+        let selectedCharacter = characters[0];
+
+        // DOM elements
+        const charactersGrid = document.getElementById('charactersGrid');
+        const selectedCharacterImg = document.getElementById('selectedCharacterImg');
+        const selectedCharacterName = document.getElementById('selectedCharacterName');
+        const eliminatedCount = document.getElementById('eliminatedCount');
+        const remainingCount = document.getElementById('remainingCount');
+        const randomSelectBtn = document.getElementById('randomSelectBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Initialize the game
+        function initGame() {
+            renderCharacters();
+            updateStats();
+            updateSelectedCharacter();
+        }
+
+        // Render characters on the board
+        function renderCharacters() {
+            charactersGrid.innerHTML = '';
+            
+            characters.forEach(character => {
+                const container = document.createElement('div');
+                container.className = 'character-container';
+                
+                const card = document.createElement('div');
+                card.className = 'character-card';
+                if (eliminatedCharacters.includes(character.id)) {
+                    card.classList.add('eliminated');
+                    container.classList.add('eliminated');
+                }
+                
+                card.innerHTML = `<img src="${character.image}" alt="${character.name}">`;
+                
+                const name = document.createElement('div');
+                name.className = 'character-name';
+                name.textContent = character.name;
+                
+                container.appendChild(card);
+                container.appendChild(name);
+                
+                container.addEventListener('click', () => toggleCharacter(character.id));
+                
+                charactersGrid.appendChild(container);
+            });
+        }
+
+        // Toggle character elimination state
+        function toggleCharacter(characterId) {
+            if (eliminatedCharacters.includes(characterId)) {
+                // Remove from eliminated list
+                eliminatedCharacters = eliminatedCharacters.filter(id => id !== characterId);
+            } else {
+                // Add to eliminated list
+                eliminatedCharacters.push(characterId);
+            }
+            renderCharacters();
+            updateStats();
+        }
+
+        // Update game statistics
+        function updateStats() {
+            eliminatedCount.textContent = eliminatedCharacters.length;
+            remainingCount.textContent = characters.length - eliminatedCharacters.length;
+        }
+
+        // Update the selected character display
+        function updateSelectedCharacter() {
+            selectedCharacterImg.src = selectedCharacter.image;
+            selectedCharacterName.textContent = selectedCharacter.name;
+        }
+
+        // Select a random character
+        function selectRandomCharacter() {
+            const availableCharacters = characters.filter(char => !eliminatedCharacters.includes(char.id));
+            
+            if (availableCharacters.length > 0) {
+                const randomIndex = Math.floor(Math.random() * availableCharacters.length);
+                selectedCharacter = availableCharacters[randomIndex];
+                updateSelectedCharacter();
+            } else {
+                alert("All characters have been eliminated! Reset the board to play again.");
+            }
+        }
+
+        // Reset the game board
+        function resetBoard() {
+            eliminatedCharacters = [];
+            renderCharacters();
+            updateStats();
+            selectedCharacter = characters[0];
+            updateSelectedCharacter();
+        }
+
+        // Event listeners
+        randomSelectBtn.addEventListener('click', selectRandomCharacter);
+        resetBtn.addEventListener('click', resetBoard);
+
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
